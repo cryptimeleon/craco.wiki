@@ -93,7 +93,7 @@ public class ElgamalCipherText implements CipherText {
 
 Next, the public key, which consists of the group G, the public group element h = g<sup>a</sup>, and the generator g:
 
-```
+```java
 public class ElgamalPublicKey implements EncryptionKey {
     private Group groupG;
     private GroupElement g;
@@ -106,7 +106,7 @@ public class ElgamalPublicKey implements EncryptionKey {
 
 The secret key consists of the public key and the secret exponent a:
 
-```
+```java
 public class ElgamalSecretKey implements DecryptionKey {
     private ZnElement a;
     private ElgamalPublicKey publicKey;
@@ -127,7 +127,7 @@ public class ElgamalEncryptionScheme implements AsymmetricEncryptionScheme {
 
 
 Key generation may then look like this:
-```
+```java
 // ElgamalEncryptionScheme class
 @Override
 public KeyPair generateKeyPair() {
