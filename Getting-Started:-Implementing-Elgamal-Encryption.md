@@ -22,8 +22,40 @@ Let G be a cyclic group of order q.
 
 ## Creating classes
 
-To represent the different parts of the scheme, we create some classes. In this guide, since we only use the **upb.de.math** library, we create these from scratch, not using any already existing interfaces such as `AsymmetricEncryptionScheme` that are part of the **upb.de.craco** library already. If you want, you can of course make use of **upb.de.craco** interfaces which ensures better compatibility with already existing schemes and benchmarks. There, the Elgamal scheme is implemented already.
+To represent the different parts of the scheme, we start off by creating some classes.
 
-The `ElgamalEncryptionScheme` class houses the different algorithms that are part of the scheme such as encryption and key generation.
+The `ElgamalEncryptionScheme` class houses the different algorithms that are part of the scheme such as encryption and key generation. Let's have it implement the existing `AsymmetricEncryptionScheme` interface contained in the **upb.crypto.craco** library:
+
+```java
+public class ElgamalEncryptionScheme implements AsymmetricEncryptionScheme {
+}
+```
+
+This interface – together with `EncryptionScheme` – contains the methods required for an asymmetric encryption scheme already: `generateKeyPair()`, `encrypt()` and `decrypt()`, as well as some methods for working with representations, more on those later.
+
+Next, lets create classses for the secret and public key, `ElgamalSecretKey` and `ElgamalPublicKey`, implementing the `DecryptionKey` and `EncryptionKey` interfaces included in **upb.crypto.craco**, respectively.
+
+```java
+// ElgamalSecretKey.java
+public class ElgamalSecretKey implements DecryptionKey {
+}
+
+// ElgamalPublicKey.java
+public class ElgamalPublicKey implements EncryptionKey {
+}
+```
+
+Lastly, some classes for the ciphertext and plaintext/message:
+
+```java
+// ElgamalPlainText.java
+public class ElgamalPlainText implements PlainText {
+}
+
+// ElgamalCipherText.java
+public class ElgamalCipherText implements CipherText {
+}
+```
+
 
 [1] T. Elgamal, "A public key cryptosystem and a signature scheme based on discrete logarithms," in *IEEE Transactions on Information Theory*, vol. 31, no. 4, pp. 469-472, July 1985.
