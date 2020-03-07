@@ -199,8 +199,68 @@ public PlainText decrypt(CipherText cipherText, DecryptionKey privateKey) {
 ## Representation
 
 You might have noticed that the `EncryptionScheme` requires more than just the methods implemented so far.
-These methods, e.g. `getPlainText()` all take a Representation as argument (see [the representation wikipage](https://github.com/upbcuk/upb.crypto.math/wiki/Representations) for more info on what they are and do). In short, Representations allow you to represent certain objects in a way that supports sending them to other people. They act as an intermediate step between your scheme and the java serialization.
+These methods, e.g. `getPlainText()` all take a Representation as argument. In short, Representations allow you to represent certain objects in a way that supports sending them to other people. They act as an intermediate step between your scheme and the java serialization.
 
 The `getPlainText()` takes a representation of a plaintext and should return the corresponding plaintext. The other methods work similarly. Before we can implement these, however, we need to add representation support to the Elgamal classes created earlier.
+
+We don't give a detailed walkthrough for that here, the [the representation wikipage](https://github.com/upbcuk/upb.crypto.math/wiki/Representations) should allow you to it on your own for the four classes that require it: `ElgamalPublicKey`, `ElgamalSecretKey`, `ElgamalPlainText`, and `ElgamalCipherText`.
+
+For `ElgamalCipherText`, it may look as follows:
+
+```java
+public class ElgamalCipherText implements CipherText {
+    @Represented(restorer = "G")
+    private GroupElement c1;
+
+    @Represented(restorer = "G")
+    private GroupElement c2;
+
+    public ElgamalCipherText(Representation representation, Group group) {
+        new ReprUtil(this).register(group, "G"), deserialize(repr);
+    }
+
+    @Override
+    public Representation getRepresentation() {
+        return ReprUtil.serialize(this);
+    }
+
+    // other methods we added previously
+}
+```
+
+With this, implementing e.g. the aforementioned `getCipherText` method is simple:
+
+```java
+// ElgamalEncryptionScheme class
+@Override
+public ElgamalCipherText getCipherText(Representation repr) {
+    return new ElgamalCipherText(repr, groupG);
+}
+```
+
+Now, only one thing is missing: The `ElgamalEncryptionScheme` class implements `AsymmetricEncryptionScheme` which indirectly extends the `StandaloneRepresentable` interface. So we need to add a constructor taking a `Representation` object and instantiates a `ElgamalEncryptionScheme` object with the correct group (more on `StandaloneRepresentable` on [the representation wikipage](https://github.com/upbcuk/upb.crypto.math/wiki/Representations).
+
+Thankfully, this is easy:
+
+```java
+public class ElgamalEncryptionScheme implements AsymmetricEncryptionScheme {
+    @Represented
+    private Group groupG;
+
+    public ElgamalEncryptionScheme(Representation repr) {
+        new ReprUtil(this).deserialize(repr);
+    }
+
+    @Override
+    public Representation getRepresentation() {
+        return ReprUtil.serialize(this);
+    }
+
+    // other methods we added previously
+}
+```
+The `Group` class is itself a `StandaloneRepresentable`, so we just delegate the representation to it.
+
+The only thing that could be done now, is implementing `equals()` and `hashCode()` methods, but we leave that to you.
 
 [1] T. Elgamal, "A public key cryptosystem and a signature scheme based on discrete logarithms," in *IEEE Transactions on Information Theory*, vol. 31, no. 4, pp. 469-472, July 1985.
