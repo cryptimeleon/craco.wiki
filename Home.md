@@ -1,3 +1,1 @@
-Welcome to the upb.crypto.craco wiki!
-
-This is currently work in progress.
+Welcome! The documentation is located [here](https://upbcuk.github.io/upb.crypto.docs/).
